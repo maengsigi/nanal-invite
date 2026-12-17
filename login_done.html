@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>나날 로그인</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px; background: #FAFAF8; color: #1F1F1D;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    text-align: center; word-break: keep-all;
+  }
+  main { width: 100%; max-width: 360px; }
+  h1 { font-size: 22px; margin: 12px 0 8px; }
+  p { font-size: 14px; line-height: 1.6; color: #6B6B66; margin: 0 0 16px; }
+  .icon { font-size: 52px; }
+  .btn {
+    display: block; width: 100%; padding: 15px; border: 0; border-radius: 12px; margin-top: 10px;
+    font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer;
+    background: #EFEFEB; color: #1F1F1D;
+  }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="icon">🌱</div>
+  <section id="ok" hidden>
+    <h1>로그인 완료</h1>
+    <p>나날 앱으로 돌아가세요.<br>이 탭은 닫아도 돼요.</p>
+    <a id="open" class="btn" href="#">나날 앱 열기</a>
+  </section>
+  <section id="bad" hidden>
+    <h1>로그인 정보를 못 받았어요</h1>
+    <p>나날 앱에서 다시 로그인해 주세요.<br>이 탭은 닫아도 돼요.</p>
+  </section>
+</main>
+<script>
+  // Supabase가 돌려준 ?code=… 또는 #access_token=… 을 그대로 앱 딥링크에 붙여 넘김
+  // (코드는 이 페이지의 서버로는 가지 않음 — # 뒤는 브라우저 안에만 있음. ?code는 한 번 쓰면 못 쓰는 값)
+  var qs = location.search + location.hash;
+  var hasAuth = /(^|[?&#])(code|access_token|error)=/.test(qs);
+  document.getElementById(hasAuth ? 'ok' : 'bad').hidden = false;
+  if (hasAuth) {
+    var app = 'io.supabase.nanal://login-callback/' + qs;
+    document.getElementById('open').href = app;
+    location.href = app;
+    // 주소창에 남은 로그인 값 지우기 (새로고침·히스토리에 남지 않게)
+    history.replaceState(null, '', location.pathname);
+    // 브라우저가 허용하면 탭 닫기 (대부분 막혀서 안내 문구가 본체)
+    setTimeout(function () { window.close(); }, 1500);
+  }
+</script>
+</body>
+</html>
